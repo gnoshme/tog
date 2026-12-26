@@ -72,6 +72,9 @@ def doexport set=nil
 						# It's fine to have it all in a folder then organized by some software (like shotwell) but then when you want to actually 
 						# do something with it, the "Show In Folder" feature is really heavy.
 						set_name = set.split('/').last
+						# A set folder renamed to x-SETNAME in the export repo is hidden (e.g. ignored by Immich). Keep using it.
+						hidden_name = 'x-' + set_name
+						set_name = hidden_name if Dir.exist?(dirslash($export_to) + hidden_name)
 						chkmk(dirslash($export_to) + dirslash(set_name))
 						destination = dirslash($export_to) + dirslash(set_name) + uname
 						if File.exist?(destination )
