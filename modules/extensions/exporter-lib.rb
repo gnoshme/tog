@@ -52,8 +52,11 @@ def doexport set=nil
 			exifdate = nil
 			togprint('ul', set.upcase)
 			dirs.each do |dir|
-				destination_dir = dirslash(set) + dirslash(dir) 
-				pics = Dir.glob(destination_dir +'*.jpg').sort
+				destination_dir = dirslash(set) + dirslash(dir)
+ 
+				#pics = Dir.glob(destination_dir +'*.png').sort
+				pics = Dir.glob(destination_dir + '*.{jpg,png}').sort
+
 				if pics.count == 0
 					#puts "No Images Found in " + destination_dir
 				else
@@ -68,17 +71,9 @@ def doexport set=nil
 						# New for 2025.  
 						# It's fine to have it all in a folder then organized by some software (like shotwell) but then when you want to actually 
 						# do something with it, the "Show In Folder" feature is really heavy.
-						if uname.include?("-")
-							if uname.split("-").count > 2
-								destination_dir = uname.split("-")[0..1].join("-")
-								else									
-								destination_dir = uname.split("-").first
-							end
-							chkmk(destination_dir)
-							destination = (dirslash($export_to) + (dirslash(destination_dir)) + uname)
-						else
-							destination = (dirslash($export_to) + uname)
-						end
+						set_name = set.split('/').last
+						chkmk(dirslash($export_to) + dirslash(set_name))
+						destination = dirslash($export_to) + dirslash(set_name) + uname
 						if File.exist?(destination )
 							puts "already have :: " + filename(pic)
 						else
