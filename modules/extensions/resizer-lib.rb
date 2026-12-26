@@ -19,9 +19,41 @@ def doresize original, dir = dirslash($current_set + $resized_image_directory), 
     FileUtils.mkdir_p(dir)
   end
   destination = dir + filename(original)
-  if File.exist?(destination) && $resized_skip_if_exists == 'yes'
-    puts "RESIZE :: Skipping (Exists) :: " + filename(original)
+  
+  if File.exist?(destination)
+    if $resized_skip_if_exists == 'yes'
+      # Compare modification times
+      source_mtime = File.mtime(original)
+      dest_mtime = File.mtime(destination)
+      
+      if source_mtime > dest_mtime
+        puts "RESIZE :: Updating (source newer) :: " + filename(original)
+        # Recreate the resize
+        image = MiniMagick::Image.open(original)
+        if size == nil
+          image.resize $resized_image_size
+        else
+          image.resize size
+        end
+        image.format "jpg"
+        image.write destination
+      else
+        puts "RESIZE :: Skipping (up to date) :: " + filename(original)
+      end
+    else
+      # Skip check is disabled, always resize
+      puts "RESIZE :: " + filename(original)
+      image = MiniMagick::Image.open(original)
+      if size == nil
+        image.resize $resized_image_size
+      else
+        image.resize size
+      end
+      image.format "jpg"
+      image.write destination
+    end
   else
+    # Destination doesn't exist, create it
     puts "RESIZE :: " + filename(original)
     image = MiniMagick::Image.open(original)
     if size == nil

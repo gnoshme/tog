@@ -69,18 +69,26 @@ def move_pics_to_next favor=""
       end
     
 
-      pics.each do |pic|
+     pics.each do |pic|
+        dest_file = destination + filename(pic)
         if masters.include?(pic)
+          if should_copy_file?(pic, dest_file)
             puts "Accepting Newer Version of   :: " + filename(pic)
             post_mv(pic, destination)
+          else
+            puts "Skipping (up to date)        :: " + filename(pic)
+          end
         else 
           if discards.include?(pic)
             puts "Rejecting  older version of  :: " + filename(pic)
             FileUtils.mv(pic, $current_set + $discards_directory)
           else
-            puts 'Moving only version of       :: ' + filename(pic)
-            #FileUtils.mv(pic, destination)
-            post_mv(pic, destination)
+            if should_copy_file?(pic, dest_file)
+              puts 'Moving only version of       :: ' + filename(pic)
+              post_mv(pic, destination)
+            else
+              puts "Skipping (up to date)        :: " + filename(pic)
+            end
           end
         end
       end
@@ -153,7 +161,15 @@ def workflow_dir_count
   end
 end
 
-
+# Helper method to check if file should be copied based on timestamp
+def should_copy_file?(source, destination)
+  return true unless File.exist?(destination)
+  
+  source_mtime = File.mtime(source)
+  dest_mtime = File.mtime(destination)
+  
+  source_mtime > dest_mtime
+end
 
 def full_workflow_path step
 	 dir = '$workflow' + step.to_s + '_directory'

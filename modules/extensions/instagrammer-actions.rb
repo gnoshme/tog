@@ -1,7 +1,7 @@
 # INSTAGRAMMER EXTENTION ACTIONS
 
 if $menu_select == 'ig'
-  debug(1, "Starting IG Action")
+  debug(0, "Starting IG Action")
   
   pics = choose_files( $current_set + $final_image_directory, ARGV[1])
 

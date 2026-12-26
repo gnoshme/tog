@@ -14,7 +14,9 @@ def choose_files dir, filter="all"
   if filter.nil?
     filter = 'all'
   end
-  pics = Dir.glob(dirslash(dir) + '*.jpg')
+ pics = Dir.glob(dirslash(dir) + '*.{jpg,png}')
+
+  puts pics
   matching = []
   if filter == 'all' 
     matching = pics
